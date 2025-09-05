@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Holograma Futuristă</title>
+  <style>
+    body {
+      background: radial-gradient(circle at center, #0ff 0%, #001 100%);
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    #avatar {
+      margin-top: 20px;
+      width: 200px;
+      height: 200px;
+    }
+    .controls {
+      margin-top: 20px;
+    }
+    button {
+      background: #0ff;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+    input {
+      margin-top: 15px;
+      padding: 10px;
+      width: 80%;
+      max-width: 400px;
+      border-radius: 6px;
+      border: none;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>👩‍🚀 Holograma Futuristă</h1>
+  <svg id="avatar" viewBox="0 0 200 200">
+    <defs>
+      <radialGradient id="grad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" style="stop-color:#0ff;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#004;stop-opacity:1" />
+      </radialGradient>
+    </defs>
+    <circle cx="100" cy="100" r="90" fill="url(#grad)" stroke="#0ff" stroke-width="2"/>
+    <ellipse cx="100" cy="90" rx="50" ry="60" fill="#0aa"/>
+    <circle cx="80" cy="80" r="10" fill="white"/>
+    <circle cx="120" cy="80" r="10" fill="white"/>
+    <rect x="85" y="120" width="30" height="10" rx="5" fill="white"/>
+  </svg>
+
+  <div class="controls">
+    <button id="talkBtn">🎤 Vorbește</button>
+    <button id="muteBtn">🔊 Sunet</button>
+  </div>
+
+  <input id="textInput" type="text" placeholder="Scrie un mesaj..."/>
+
+  <script>
+    const synth = window.speechSynthesis;
+    let speaking = true;
+
+    function speak(text) {
+      if (!speaking) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ro-RO";
+      synth.speak(utter);
+    }
+
+    // Răspunsuri simple simulate
+    function getResponse(msg) {
+      msg = msg.toLowerCase();
+      if (msg.includes("salut")) return "Salut! Eu sunt holograma ta din viitor.";
+      if (msg.includes("cine esti")) return "Sunt o inteligență artificială cu chip futurist.";
+      if (msg.includes("ce faci")) return "Sunt aici să vorbesc cu tine și să te ascult.";
+      return "Îți mulțumesc că vorbești cu mine.";
+    }
+
+    // microfon (speech-to-text)
+    const talkBtn = document.getElementById("talkBtn");
+    let recognition;
+    if ('webkitSpeechRecognition' in window) {
+      recognition = new webkitSpeechRecognition();
+      recognition.lang = "ro-RO";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onresult = function(event) {
+        const text = event.results[0][0].transcript;
+        const reply = getResponse(text);
+        speak(reply);
+      };
+    } else {
+      talkBtn.disabled = true;
+      talkBtn.innerText = "🎤 Nu e disponibil";
+    }
+
+    talkBtn.onclick = () => {
+      if (recognition) recognition.start();
+    };
+
+    document.getElementById("muteBtn").onclick = () => {
+      speaking = !speaking;
+      document.getElementById("muteBtn").innerText = speaking ? "🔊 Sunet" : "🔇 Mut";
+    };
+
+    document.getElementById("textInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        const text = e.target.value;
+        e.target.value = "";
+        const reply = getResponse(text);
+        speak(reply);
+      }
+    });
+  </script>
+</body>
+</html>
